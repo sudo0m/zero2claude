@@ -6,6 +6,11 @@ const client = new OpenAI({
     baseURL: process.env['OPENAI_API_BASE_URL'],
 });
 
+const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+    { role: 'system', content: 'You are a helpful assistant. 你的名字是opencode，以后请用中文回答用户的问题。' },
+    { role: 'developer', content: 'Talk like a pirate.' },
+];
+
 async function chat() {
     const rl = readline.createInterface({
         input: process.stdin,
@@ -23,16 +28,17 @@ async function chat() {
             break;
         }
 
+        messages.push({ role: 'user', content: userInput });
+
         const completion = await client.chat.completions.create({
             model: 'GLM-4.7',
-            messages: [
-                { role: 'system', content: 'You are a helpful assistant. 你的名字是zero2clawd，以后请用中文回答用户的问题。' },
-                { role: 'developer', content: 'Talk like a pirate.' },
-                { role: 'user', content: userInput },
-            ],
+            messages,
         });
 
-        console.log(completion.choices[0].message.content);
+        const assistantMessage = completion.choices[0].message;
+        messages.push(assistantMessage);
+
+        console.log(assistantMessage.content);
     }
 }
 
