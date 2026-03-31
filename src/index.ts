@@ -48,7 +48,7 @@ async function chat() {
 
     while (true) {
         const userInput: string = await new Promise((resolve) => {
-            rl.question('请输入消息: ', resolve);
+            rl.question('请输入消息 (输入 "/exit" 退出): ', resolve);
         });
 
         if (userInput.trim() === '/exit') {
@@ -85,17 +85,18 @@ async function processModelResponse() {
         if (parsed.type === 'command') {
             console.log(`[执行命令] ${parsed.content}`);
             try {
+                // 执行命令，并捕获输出和错误
                 const { stdout, stderr } = await execAsync(parsed.content, {
                     shell: process.platform === 'win32' ? 'powershell.exe' : '/bin/bash',
                     cwd: process.cwd(),
                 });
-                
+
                 // 把执行结果反馈给模型
                 const result = [
                     stdout ? `输出:\n${stdout}` : '',
                     stderr ? `错误:\n${stderr}` : '',
                 ].filter(Boolean).join('\n') || '命令执行完成，无输出。';
-                
+
                 messages.push({ role: 'user', content: result });
             } catch (error) {
                 const errorMessage = error instanceof Error ? error.message : String(error);
