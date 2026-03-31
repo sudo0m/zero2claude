@@ -10,7 +10,7 @@ const client = new OpenAI({
     baseURL: process.env['OPENAI_API_BASE_URL'],
 });
 
-const SYSTEM_PROMPT = `You are a helpful assistant. 你的名字是opencode
+const SYSTEM_PROMPT = `You are a helpful assistant. 你的名字是claudecode
 
 你可以在回复中使用两种格式：
 
